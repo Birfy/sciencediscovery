@@ -52,6 +52,15 @@ test("mapping keeps only mapped providers and attributes prices to their own pre
   assert.equal(pro.contextWindow, 1_000_000);
   assert.equal(pro.label, "DeepSeek V4 Pro");
 
+  // DeepSeek Flash should have the official 1M+ context window to avoid Hyperbot context_unfit failures
+  const flash = lookupModelCatalog("deepseek-v4-flash", "deepseek")!;
+  assert.equal(flash.contextWindow, 1_048_576, "DeepSeek Flash should have 1M+ context window");
+  assert.equal(flash.maxOutputTokens, 384_000);
+  assert.ok(flash.thinking?.supported);
+  assert.deepEqual(flash.thinking?.efforts, ["high", "max"]);
+  const flashAlt = lookupModelCatalog("deepseek-flash", "deepseek")!;
+  assert.equal(flashAlt.contextWindow, 1_048_576, "DeepSeek Flash (alt name) should have 1M+ context window");
+
   // Our Ollama preset is a local endpoint, so the hosted Ollama listing is not
   // mapped and cannot price a model running on the user's own machine.
   assert.equal(lookupModelCatalog("local-only-model"), undefined);
